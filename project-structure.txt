@@ -1,0 +1,182 @@
+Suwidha
+├── apps
+│   ├── mobile
+│   │   ├── .expo
+│   │   │   ├── devices.json
+│   │   │   └── README.md
+│   │   ├── app
+│   │   │   ├── _layout.tsx
+│   │   │   ├── +native-intent.tsx
+│   │   │   ├── +not-found.tsx
+│   │   │   ├── admin.tsx
+│   │   │   ├── boost.tsx
+│   │   │   ├── edit-listing.tsx
+│   │   │   ├── favorites.tsx
+│   │   │   ├── login.tsx
+│   │   │   ├── my-listings.tsx
+│   │   │   ├── notifications.tsx
+│   │   │   ├── otp.tsx
+│   │   │   ├── report.tsx
+│   │   │   ├── saved-alerts.tsx
+│   │   │   ├── settings.tsx
+│   │   │   ├── (tabs)
+│   │   │   │   ├── _layout.tsx
+│   │   │   │   ├── (home)
+│   │   │   │   │   ├── _layout.tsx
+│   │   │   │   │   └── index.tsx
+│   │   │   │   ├── chats
+│   │   │   │   │   ├── _layout.tsx
+│   │   │   │   │   └── index.tsx
+│   │   │   │   ├── profile
+│   │   │   │   │   ├── _layout.tsx
+│   │   │   │   │   └── index.tsx
+│   │   │   │   ├── search
+│   │   │   │   │   ├── _layout.tsx
+│   │   │   │   │   └── index.tsx
+│   │   │   │   └── sell
+│   │   │   │       ├── _layout.tsx
+│   │   │   │       └── index.tsx
+│   │   │   ├── chat
+│   │   │   │   └── [id].tsx
+│   │   │   ├── dealer
+│   │   │   │   └── [id].tsx
+│   │   │   └── listing
+│   │   │       └── [id].tsx
+│   │   ├── assets
+│   │   │   └── images
+│   │   ├── components
+│   │   │   ├── EmptyState.tsx
+│   │   │   ├── ImageCarousel.tsx
+│   │   │   ├── ListingCard.tsx
+│   │   │   ├── SellerBadge.tsx
+│   │   │   ├── SkeletonLoader.tsx
+│   │   │   └── TrustScoreBar.tsx
+│   │   ├── constants
+│   │   │   └── colors.ts
+│   │   ├── mocks
+│   │   │   └── data.ts
+│   │   ├── store
+│   │   │   └── auth.ts
+│   │   ├── types
+│   │   │   └── index.ts
+│   │   ├── app.json
+│   │   ├── metro.config.js
+│   │   ├── package-lock.json
+│   │   ├── package.json
+│   │   ├── node_modules
+│   │   └── tsconfig.json
+│   └── server
+│       ├── .env
+│       └── server.js
+
+
+
+
+
+
+
+
+
+
+
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Stack } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import React, { useEffect, useState } from "react";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { AuthProvider } from "@/store/auth";
+import Colors from "@/constants/colors";
+
+// Keep the splash screen visible while we fetch resources
+SplashScreen.preventAutoHideAsync();
+
+const queryClient = new QueryClient();
+
+function RootLayoutNav() {
+  return (
+    <Stack
+      screenOptions={{
+        headerBackTitle: "Back",
+        headerStyle: { backgroundColor: Colors.white },
+        headerTintColor: Colors.text,
+        contentStyle: { backgroundColor: Colors.background },
+      }}
+    >
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="listing/[id]" options={{ headerShown: false }} />
+      <Stack.Screen
+        name="chat/[id]"
+        options={{ title: "Chat", headerShadowVisible: false }}
+      />
+      <Stack.Screen
+        name="login"
+        options={{ presentation: "modal", headerShown: false }}
+      />
+      <Stack.Screen
+        name="otp"
+        options={{ presentation: "modal", headerShown: false }}
+      />
+      <Stack.Screen name="dealer/[id]" options={{ title: "Dealer Profile" }} />
+      <Stack.Screen name="admin" options={{ title: "Admin Panel" }} />
+      <Stack.Screen
+        name="report"
+        options={{ presentation: "modal", title: "Report Listing" }}
+      />
+      <Stack.Screen
+        name="boost"
+        options={{ presentation: "modal", title: "Boost Listing" }}
+      />
+      <Stack.Screen name="favorites" options={{ title: "Saved Items" }} />
+      <Stack.Screen name="my-listings" options={{ title: "My Listings" }} />
+      <Stack.Screen name="saved-alerts" options={{ title: "Saved Alerts" }} />
+      <Stack.Screen name="notifications" options={{ title: "Notifications" }} />
+      <Stack.Screen name="settings" options={{ title: "Settings" }} />
+      <Stack.Screen name="edit-listing" options={{ title: "Edit Listing" }} />
+      <Stack.Screen name="+not-found" />
+    </Stack>
+  );
+}
+
+export default function RootLayout() {
+  const [appIsReady, setAppIsReady] = useState(false);
+
+  useEffect(() => {
+    async function prepare() {
+      try {
+        // Simulate loading resources (fonts, data, etc.)
+        // If you have custom fonts, load them here with useFonts (outside this effect)
+        // For now, we just wait a minimum time (e.g., 2 seconds) to ensure splash is visible.
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+
+        // You can also perform any other async tasks here, like checking auth status.
+        // Example:
+        // await checkUserSession();
+      } catch (e) {
+        console.warn("Error during app preparation:", e);
+      } finally {
+        // Tell the application to render
+        setAppIsReady(true);
+        // Hide the splash screen. The fade-out is automatic.
+        await SplashScreen.hideAsync();
+      }
+    }
+
+    prepare();
+  }, []);
+
+  // Do not render anything until the app is ready.
+  // The native splash screen stays visible because we called preventAutoHideAsync.
+  if (!appIsReady) {
+    return null;
+  }
+
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <RootLayoutNav />
+        </AuthProvider>
+      </QueryClientProvider>
+    </GestureHandlerRootView>
+  );
+}
